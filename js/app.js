@@ -5,6 +5,7 @@ import { montarSticker } from './tools/sticker.js';
 import { montarAnimacao } from './tools/animacao.js';
 import { montarConversor } from './tools/conversor.js';
 import { montarFundo } from './tools/fundo.js';
+import { montarVideoEdicao } from './tools/video.js';
 import { avisar } from './utils/avisar.js';
 
 const FERRAMENTAS = [
@@ -14,6 +15,7 @@ const FERRAMENTAS = [
   { id: 'favicon', nome: 'Favicon', desc: 'Todos os ícones que o seu site precisa.', montar: montarFavicon },
   { id: 'gif', nome: 'GIF e animação', desc: 'GIF, WebP animado e stickers animados a partir de várias imagens.', montar: montarAnimacao },
   { id: 'fundo', nome: 'Remover fundo', desc: '', montar: montarFundo, secundaria: true },
+  { id: 'video', nome: 'Editar vídeo', desc: '', montar: montarVideoEdicao, secundaria: true },
   { id: 'conversor', nome: 'Converter e otimizar', desc: '', montar: montarConversor, secundaria: true },
 ];
 const app = document.getElementById('app'), html = document.documentElement;
