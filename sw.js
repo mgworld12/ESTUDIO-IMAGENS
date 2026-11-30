@@ -1,5 +1,5 @@
 // sw.js — uso offline. Mude VERSAO a cada publicação para que os arquivos guardados sejam atualizados.
-const VERSAO = 'image-studio-v1.2.0';
+const VERSAO = 'image-studio-v1.3.0';
 const ARQUIVOS = [
   './',
   'index.html',
@@ -23,6 +23,7 @@ const ARQUIVOS = [
   'js/services/mascara.js',
   'js/services/quadros.js',
   'js/services/sticker-anim.js',
+  'js/services/video-editar.js',
   'js/services/video.js',
   'js/services/webp-anim.js',
   'js/tools/animacao-edicao.js',
@@ -34,9 +35,11 @@ const ARQUIVOS = [
   'js/tools/icone-pasta.js',
   'js/tools/perfil.js',
   'js/tools/sticker.js',
+  'js/tools/video.js',
   'js/utils/avisar.js',
   'manifest.webmanifest',
   'vendor/gifenc.esm.js',
+  'vendor/mediabunny/mediabunny.min.mjs',
   'vendor/ort/ort-wasm-simd-threaded.mjs',
   'vendor/ort/ort.wasm.min.mjs'
 ];
