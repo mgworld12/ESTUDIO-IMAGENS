@@ -6,8 +6,8 @@ export function recortarFundo(imagem, deps = {}) {
     const d = document.createElement('dialog'); d.className = 'modal-recorte';
     d.innerHTML = '<h2>Remover fundo</h2><div></div>'; document.body.append(d);
     const fim = r => { d.close(); d.remove(); resolve(r); };
-    montarFundo(d.querySelector('div'), { ...deps, inicial: imagem, aoUsar: fim, aoCancelar: () => fim(null) });
     d.addEventListener('cancel', ev => { ev.preventDefault(); fim(null); });
-    d.showModal();
+    d.showModal();   // primeiro mostra a janela, para o editor medir o espaço disponível
+    montarFundo(d.querySelector('div'), { ...deps, inicial: imagem, aoUsar: fim, aoCancelar: () => fim(null) });
   });
 }
