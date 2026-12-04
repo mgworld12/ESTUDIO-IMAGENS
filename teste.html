@@ -79,6 +79,14 @@ if (ex) {
     if (res.formato !== 'MP4' || res.w !== 96 || res.h !== 160) throw new Error(`esperado MP4 96 × 160, veio ${res.formato} ${res.w} × ${res.h}`);
     return `${info.formato} ${info.w} × ${info.h} → ${res.w} × ${res.h} após recortar e girar, ${res.duracao.toFixed(1)} s`;
   });
+  await tenta('Remover fundo assistido (marcadores e varinha)', async () => {
+    const M = await import('./js/services/mascara.js'), w = 8, h = 4, d = new Uint8ClampedArray(w * h * 4), marks = new Uint8Array(w * h);
+    for (let i = 0; i < w * h; i++) { const v = (i % w) < 4 ? 20 : 230; d.set([v, v, v, 255], 4 * i); }
+    for (let y = 0; y < h; y++) { marks[y * w] = 1; marks[y * w + 7] = 2; }
+    const r = M.aplicarMarcadores(new Float32Array(w * h).fill(1), d, w, h, marks, 50), v = M.varinha(d, w, h, 7, 1, 20, true);
+    if (r[1] < 0.9 || r[6] > 0.1 || v[1 * w + 6] < 0.9 || v[1 * w + 1] > 0.1) throw new Error('resultado inesperado');
+    return 'marcadores separam o claro do escuro e a varinha seleciona só a região clicada';
+  });
   if (ico) await tenta('ICO multi-tamanho', async () => { const b = await ico.gerarIco([16, 32, 48], t => { const c = document.createElement('canvas'); c.width = c.height = t; return c; }); return (await ex.lerAssinatura(b)) === 'ico' ? 'assinatura ico' : (() => { throw new Error('assinatura inválida'); })(); });
 }
 if (pr) await tenta('Presets de redes sociais', async () => pr.PRESETS.length + ' redes');

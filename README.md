@@ -10,7 +10,7 @@ Ferramentas gratuitas de imagem que rodam 100% no navegador: nada é enviado a s
 | Sticker | Figurinha estática WebP 512 × 512 (≤ 100 KB), contorno, texto, remover fundo e pacote para WhatsApp |
 | GIF e animação | Abrir vídeo curto (trecho, quadros por segundo, largura) e transformá-lo em quadros; quadros, tempos, repetição, edição em lote dos quadros (selecionar, inverter, girar, recortar, ajustes, texto, desfazer); GIF e WebP animado; importa GIF e WebP animados; remover fundo de todos os quadros; sticker animado (≤ 500 KB, ≤ 10 s) |
 | Editar vídeo (link na tela inicial) | Cortar o trecho (sem recodificar), recortar o quadro, girar, redimensionar, tirar o áudio e salvar no mesmo formato (MP4, MOV, WebM ou MKV) |
-| Remover fundo (link na tela inicial) | IA local (U²-Net pequeno): recorte, suavizar, contrair/expandir, pincel, PNG/WebP/JPG |
+| Remover fundo (link na tela inicial) | Assistido: IA local (U²-Net pequeno) como ponto de partida ou começar sem IA; zoom e arrastar; marcadores verde/vermelho que corrigem só ao redor das marcas; varinha mágica por cor; pincel; suavizar e contrair/expandir; desfazer; PNG/WebP/JPG |
 | Converter e otimizar (link na tela inicial) | Lote de imagens para WebP, JPG, PNG, GIF ou ICO, com qualidade, redução de tamanho e comparação |
 
 ## Testar no computador
@@ -53,3 +53,4 @@ Detalhes e licenças em `vendor/README.md`. ZIP, `.ico` e WebP animado são gera
 - **1.1.0** Editor de quadros (GIF e animação): selecionar, inverter, ida e volta, velocidade, remover repetidos, girar, espelhar, recortar, ajustes de cor, texto e desfazer/refazer.
 - **1.2.0** Abrir vídeo curto (até 30 s) e salvar como GIF ou WebP animado; quadro com a proporção da imagem (não só quadrado).
 - **1.3.0** Editar vídeo: cortar, recortar, girar, redimensionar e salvar no mesmo formato (Mediabunny).
+- **1.4.0** Remover fundo assistido: zoom, marcadores de manter/remover, varinha mágica, começar sem IA e desfazer/refazer na máscara.
