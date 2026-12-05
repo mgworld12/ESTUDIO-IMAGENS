@@ -1,5 +1,5 @@
 // sw.js — uso offline. Mude VERSAO a cada publicação para que os arquivos guardados sejam atualizados.
-const VERSAO = 'image-studio-v1.4.0';
+const VERSAO = 'image-studio-v1.5.0';
 const ARQUIVOS = [
   './',
   'index.html',
@@ -15,6 +15,7 @@ const ARQUIVOS = [
   'js/core/recorte.js',
   'js/data/presets-redes.js',
   'js/services/animados.js',
+  'js/services/cor-chave.js',
   'js/services/exportar.js',
   'js/services/fundo.js',
   'js/services/gif.js',
