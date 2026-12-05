@@ -204,7 +204,12 @@ export function montarAnimacao(raiz) {
   });
 
   // ---- Painel "Editar quadros" (selecionar, inverter, girar, ajustes, texto) ----
-  edicao = { raiz, sel, listar, salvarHist, desfazer, refazer: refazerH, frames: () => frames, progresso: t => { $('#prog').textContent = t; },
+  let esperando = null;   // conta-gotas: o próximo clique na prévia escolhe a cor
+  cv.onclick = ev => {
+    if (!esperando) return; const r = cv.getBoundingClientRect(), d = cv.getContext('2d').getImageData(Math.floor((ev.clientX - r.left) / r.width * cv.width), Math.floor((ev.clientY - r.top) / r.height * cv.height), 1, 1).data, cb = esperando; esperando = null; cv.style.cursor = '';
+    if (d[3] < 10) return avisar('Esse ponto já é transparente. Clique em uma parte colorida.', 'erro'); cb('#' + [0, 1, 2].map(k => d[k].toString(16).padStart(2, '0')).join(''));
+  };
+  edicao = { raiz, sel, listar, salvarHist, desfazer, pegar: cb => { esperando = cb; cv.style.cursor = 'crosshair'; avisar('Clique na prévia, na cor do fundo.', 'ok'); }, refazer: refazerH, frames: () => frames, progresso: t => { $('#prog').textContent = t; },
     definir: (nf, manterSel) => { frames = nf; if (!manterSel) sel.clear(); refazer(); } };
   montarEdicao(edicao);
 

@@ -14,6 +14,9 @@ export function montarEdicao(c) {
     <label>Recortar bordas (%) esq. <input type="number" id="ed-ce" min="0" max="90" value="0"> dir. <input type="number" id="ed-cd" min="0" max="90" value="0"> topo <input type="number" id="ed-ct" min="0" max="90" value="0"> base <input type="number" id="ed-cb" min="0" max="90" value="0"> <button type="button" data-a="rec">Recortar</button></label>
     <label>Brilho <input type="range" id="ed-br" min="50" max="150" value="100"> Contraste <input type="range" id="ed-co" min="50" max="150" value="100"> Saturação <input type="range" id="ed-sa" min="0" max="200" value="100"> <button type="button" data-a="aj">Aplicar ajustes</button></label>
     <label>Texto <input type="text" id="ed-tx" maxlength="40" placeholder="Escreva aqui"> <input type="color" id="ed-tc" value="#ffffff" aria-label="Cor do texto"> tamanho <input type="number" id="ed-tt" min="3" max="40" value="12"> % <select id="ed-tp"><option value="0">Em cima</option><option value="1">No meio</option><option value="2" selected>Embaixo</option></select> <button type="button" data-a="txt">Aplicar texto</button></label>
+    <label>Fundo por cor <input type="color" id="ed-kc" value="#00ff00" aria-label="Cor do fundo a remover"> <button type="button" data-a="pegar">Pegar a cor do quadro (clique na prévia)</button></label>
+    <div class="acoes"><label>Tolerância <input type="range" id="ed-kt" min="0" max="100" value="30"></label><label>Borda macia <input type="range" id="ed-ks" min="0" max="50" value="10"></label><label><input type="checkbox" id="ed-kl" checked> só o que está ligado às bordas</label><label><input type="checkbox" id="ed-kh" checked> limpar o halo</label><button type="button" data-a="cor">Remover essa cor</button></div>
+    <p class="aviso">Serve para fundos de cor uniforme (tela verde, azul, branco…). Com "só o que está ligado às bordas", partes do desenho com a mesma cor do fundo, mas cercadas por ele, não são removidas. Confira nos quadros e use Desfazer se precisar.</p>
     <div class="acoes"><button type="button" data-a="desf">Desfazer</button><button type="button" data-a="refaz">Refazer</button></div>`;
   c.raiz.querySelector('#quadros').closest('fieldset').after(det);
   const $ = s => det.querySelector(s), num = id => +$('#' + id).value, alvo = () => c.sel.size ? [...c.sel].sort((a, b) => a - b) : c.frames().map((_, i) => i);
@@ -39,6 +42,8 @@ export function montarEdicao(c) {
     rec: () => { const m = { e: num('ed-ce'), d: num('ed-cd'), t: num('ed-ct'), b: num('ed-cb') }; if (m.e + m.d >= 95 || m.t + m.b >= 95) return avisar('Recorte demais: sobra quase nada da imagem.', 'erro'); imagens(i => O.recortar(i, m)); },
     aj: () => imagens(i => O.ajustar(i, { brilho: num('ed-br'), contraste: num('ed-co'), saturacao: num('ed-sa') })),
     txt: () => { const t = $('#ed-tx').value.trim(); if (!t) return avisar('Escreva o texto primeiro.', 'erro'); imagens(i => O.texto(i, { t, cor: $('#ed-tc').value, tam: num('ed-tt') || 12, pos: num('ed-tp') })); },
+    pegar: () => c.pegar(hex => { $('#ed-kc').value = hex; }),
+    cor: () => { const h = $('#ed-kc').value; imagens(i => O.removerCor(i, { cor: [1, 3, 5].map(k => parseInt(h.slice(k, k + 2), 16)), tol: num('ed-kt'), suave: num('ed-ks'), ligado: $('#ed-kl').checked, limpar: $('#ed-kh').checked })); },
     desf: () => c.desfazer(), refaz: () => c.refazer(),
   };
   det.onclick = ev => { const b = ev.target.closest('button[data-a]'); if (b) acoes[b.dataset.a](); };
