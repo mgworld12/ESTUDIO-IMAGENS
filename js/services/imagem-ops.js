@@ -1,4 +1,5 @@
 // Operações de imagem sobre um quadro (canvas ou bitmap). Cada uma devolve um canvas novo, na resolução original.
+import { removerCorPixels } from './cor-chave.js';
 const tela = (w, h) => Object.assign(document.createElement('canvas'), { width: w, height: h });
 
 export function girar(img, graus) {
@@ -33,4 +34,10 @@ export function assinatura(img) {
   const d = x.getImageData(0, 0, 16, 16).data, a = new Float32Array(256);
   for (let i = 0; i < 256; i++) a[i] = d[4 * i] * 0.3 + d[4 * i + 1] * 0.59 + d[4 * i + 2] * 0.11;
   return a;
+}
+
+// Tira de um quadro a cor de fundo escolhida (veja cor-chave.js).
+export function removerCor(img, opcoes) {
+  const c = tela(img.width, img.height), x = c.getContext('2d'); x.drawImage(img, 0, 0);
+  const im = x.getImageData(0, 0, c.width, c.height); removerCorPixels(im.data, c.width, c.height, opcoes); x.putImageData(im, 0, 0); return c;
 }
