@@ -5,6 +5,7 @@ import { codificarGif } from '../services/gif.js';
 import { montarWebpAnimado, validarWebpAnimado } from '../services/webp-anim.js';
 import { lerQuadros } from '../services/animados.js';
 import { montarEdicao } from './animacao-edicao.js';
+import { montarFundoQuadros } from './animacao-fundo.js';
 import { montarVideo } from './animacao-video.js';
 import { avisar } from '../utils/avisar.js';
 
@@ -82,6 +83,7 @@ export function montarAnimacao(raiz) {
   }
   $('#quadros').onclick = ev => {
     const mini = ev.target.closest('canvas[data-s]');
+    if (mini && ev.detail === 2) { tocando = false; $('#play').textContent = 'Tocar'; clearTimeout(timer); idx = +mini.dataset.s; cx.clearRect(0, 0, cv.width, cv.height); cx.drawImage(cache[idx], 0, 0); idx = (idx + 1) % frames.length; return; }   // duplo clique: mostra esse quadro parado
     if (mini) {   // clique na miniatura: seleciona; com Shift, seleciona o trecho desde o último clique
       const i = +mini.dataset.s;
       if (ev.shiftKey && ult >= 0) { for (let k = Math.min(ult, i); k <= Math.max(ult, i); k++) sel.add(k); } else if (sel.has(i)) sel.delete(i); else sel.add(i);
@@ -211,7 +213,10 @@ export function montarAnimacao(raiz) {
   };
   edicao = { raiz, sel, listar, salvarHist, desfazer, pegar: cb => { esperando = cb; cv.style.cursor = 'crosshair'; avisar('Clique na prévia, na cor do fundo.', 'ok'); }, refazer: refazerH, frames: () => frames, progresso: t => { $('#prog').textContent = t; },
     definir: (nf, manterSel) => { frames = nf; if (!manterSel) sel.clear(); refazer(); } };
-  montarEdicao(edicao);
+  edicao.atual = () => Math.max(0, Math.min(frames.length - 1, (idx - 1 + frames.length) % frames.length));   // quadro mostrado agora na prévia
+  edicao.transparente = () => { e.transp = true; $('#transp').checked = true; refazer(); };
+  edicao.ocupar = ocupar; edicao.cancelado = () => cancelar; edicao.zerarCancelar = () => { cancelar = false; };
+  montarEdicao(edicao); montarFundoQuadros(edicao);
 
   // ---- Painel "Vídeo": abrir um vídeo curto e transformá-lo em quadros ----
   montarVideo({ raiz, ocupar, progresso: t => { $('#prog').textContent = t; }, cancelado: () => cancelar,

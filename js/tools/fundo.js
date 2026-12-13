@@ -22,6 +22,7 @@ export function montarFundo(raiz, deps = {}) {
       <fieldset><legend>1. Começar</legend>
         <button type="button" class="primario" id="ia">Remover fundo com IA (baixa ${DOWNLOAD_MB} MB na primeira vez)</button>
         <button type="button" id="semia">Começar sem IA (nada removido)</button>
+        <button type="button" id="doatual" hidden>Começar do recorte atual deste quadro</button>
         <progress id="bar" value="0" max="1" hidden></progress><p class="aviso" id="msg">A IA roda no seu navegador e nada é enviado a servidores. Ela é só um ponto de partida: depois você corrige com as ferramentas abaixo.</p></fieldset>
       <div class="ctrl" id="ajustes" hidden>
         <fieldset><legend>2. Corrigir</legend>
@@ -89,6 +90,7 @@ export function montarFundo(raiz, deps = {}) {
     finally { $('#ia').disabled = $('#semia').disabled = false; $('#bar').hidden = true; }
   }
   $('#ia').onclick = iaClick;
+  $('#doatual').onclick = () => { const m = deps.mascaraInicial; if (!m || m.length !== mw * mh) return avisar('O recorte atual não combina com o tamanho desta imagem.', 'erro'); mIA = Float32Array.from(m, v => v / 255); mp = Float32Array.from(mIA); iniciou('Recorte atual carregado. Corrija com os marcadores e o pincel.'); };
   $('#semia').onclick = () => { mIA = new Float32Array(mw * mh).fill(1); mp = Float32Array.from(mIA); iniciou('Nada foi removido ainda. Use a varinha para tirar o fundo por cor, ou os marcadores e o pincel.'); };
 
   // ---- ferramentas ----
@@ -145,7 +147,7 @@ export function montarFundo(raiz, deps = {}) {
   }
   const erroTela = err => avisar(/memory|size|alloc/i.test(err.message) ? 'Imagem grande demais para este navegador.' : err.message, 'erro');
   $('#baixar').onclick = async () => { try { baixar(await codificar(await compor(e.fundo === 'cor' || e.fmt === 'jpg'), e.fmt, 0.95), `sem-fundo.${e.fmt}`); avisar('Imagem baixada.', 'ok'); } catch (err) { erroTela(err); } };
-  $('#usar').onclick = async () => { try { deps.aoUsar(await compor(false)); } catch (err) { erroTela(err); } };   // modo janela: devolve o recorte transparente
+  $('#usar').onclick = async () => { try { const c = await compor(false); c.mascaraInfo = { alfa: Uint8Array.from(alfa(), v => Math.round(v * 255)), w: mw, h: mh }; deps.aoUsar(c); } catch (err) { erroTela(err); } };   // modo janela: devolve o recorte transparente
   $('#cancelarM').onclick = () => deps.aoCancelar?.();
 
   function carregarImagem(bmp) {
@@ -156,6 +158,6 @@ export function montarFundo(raiz, deps = {}) {
   }
   if (deps.inicial) {   // aberto por outra ferramenta: sem escolha de arquivo nem download
     $('#baixar').hidden = $('#trocar').hidden = true; $('#usar').hidden = $('#cancelarM').hidden = false;
-    carregarImagem(deps.inicial);
+    $('#doatual').hidden = !deps.mascaraInicial; carregarImagem(deps.inicial);
   } else ligarEntrada(raiz, [arq], carregarImagem);
 }

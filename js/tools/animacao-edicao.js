@@ -26,7 +26,8 @@ export function montarEdicao(c) {
   async function imagens(fn) {   // aplica uma operação de imagem em cada quadro do alvo, sem travar a tela
     const fr = c.frames(); if (!fr.length) return; const idx = alvo(), novo = fr.map(f => ({ ...f }));
     try {
-      for (let k = 0; k < idx.length; k++) { novo[idx[k]].img = fn(novo[idx[k]].img); c.progresso(`Aplicando… ${k + 1} de ${idx.length}`); if (k % 4 === 3) await new Promise(r => setTimeout(r)); }
+      // depois de girar, recortar, ajustar etc., o recorte de fundo guardado deixa de valer (a imagem original não combina mais)
+      for (let k = 0; k < idx.length; k++) { novo[idx[k]].img = fn(novo[idx[k]].img); delete novo[idx[k]].orig; delete novo[idx[k]].mascara; c.progresso(`Aplicando… ${k + 1} de ${idx.length}`); if (k % 4 === 3) await new Promise(r => setTimeout(r)); }
       c.salvarHist(); c.definir(novo, true); c.progresso(`Pronto: ${idx.length} quadro(s) alterado(s).`);
     } catch (e) { c.progresso(''); avisar(e.message, 'erro'); }
   }
