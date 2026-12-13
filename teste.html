@@ -16,7 +16,7 @@ button{font:inherit;padding:.5rem 1rem;margin-top:1rem}</style>
 <button id="copiar" type="button">Copiar resultado</button> <button id="ia" type="button">Testar a IA de remover fundo (baixa 19 MB)</button>
 <script type="module">
 const ARQUIVOS = ['index.html','manifest.webmanifest','sw.js','favicon.ico','icons/icon-192.png','icons/icon-512.png','icons/icon-maskable-512.png','icons/apple-touch-icon.png','css/base.css','js/app.js','js/core/imagem.js','js/core/quadro.js','js/services/exportar.js','js/services/ico.js',
-  'js/tools/perfil.js','js/tools/favicon.js','js/tools/icone-pasta.js','js/tools/sticker.js','js/tools/animacao.js','js/tools/conversor.js','js/tools/animacao-edicao.js','js/services/quadros.js','js/services/imagem-ops.js','js/tools/animacao-video.js','js/services/video.js','js/tools/video.js','js/services/video-editar.js','vendor/mediabunny/mediabunny.min.mjs','js/tools/fundo.js','js/core/recorte.js','js/services/mascara.js','js/services/cor-chave.js','js/services/fundo.js','js/services/gif.js','js/services/webp-anim.js','js/services/animados.js','js/services/sticker-anim.js','vendor/gifenc.esm.js','js/utils/avisar.js','js/data/presets-redes.js'];
+  'js/tools/perfil.js','js/tools/favicon.js','js/tools/icone-pasta.js','js/tools/sticker.js','js/tools/animacao.js','js/tools/conversor.js','js/tools/animacao-edicao.js','js/services/quadros.js','js/services/imagem-ops.js','js/tools/animacao-video.js','js/services/video.js','js/tools/video.js','js/services/video-editar.js','vendor/mediabunny/mediabunny.min.mjs','js/tools/fundo.js','js/core/recorte.js','js/services/mascara.js','js/services/cor-chave.js','js/services/propagar.js','js/tools/animacao-fundo.js','js/services/fundo.js','js/services/gif.js','js/services/webp-anim.js','js/services/animados.js','js/services/sticker-anim.js','vendor/gifenc.esm.js','js/utils/avisar.js','js/data/presets-redes.js'];
 let falhas = 0, texto = [];
 const linha = (ul, cls, msg) => { const li = Object.assign(document.createElement('li'), { className: cls, textContent: msg }); document.getElementById(ul).append(li); texto.push((cls === 'ok' ? 'OK   ' : cls === 'erro' ? 'ERRO ' : 'INFO ') + msg); if (cls === 'erro') falhas++; };
 const base = location.href.replace(/[^/]*$/, '');
@@ -34,7 +34,7 @@ const tenta = async (nome, fn) => { try { const r = await fn(); linha('fun', 'ok
 let ex, ico, pr;
 await tenta('Módulos carregam (exportar, ico, avisar, imagem, quadro, perfil, favicon, ícone de pasta, sticker)', async () => {
   ex = await import('./js/services/exportar.js'); ico = await import('./js/services/ico.js');
-  for (const m of ['utils/avisar', 'core/imagem', 'core/quadro', 'tools/perfil', 'tools/favicon', 'tools/icone-pasta', 'tools/sticker', 'tools/animacao', 'tools/conversor', 'tools/fundo', 'services/mascara', 'services/cor-chave', 'services/fundo', 'core/recorte', 'tools/animacao-edicao', 'services/quadros', 'services/imagem-ops', 'tools/animacao-video', 'services/video', 'tools/video', 'services/video-editar']) await import(`./js/${m}.js`);
+  for (const m of ['utils/avisar', 'core/imagem', 'core/quadro', 'tools/perfil', 'tools/favicon', 'tools/icone-pasta', 'tools/sticker', 'tools/animacao', 'tools/conversor', 'tools/fundo', 'services/mascara', 'services/cor-chave', 'services/propagar', 'tools/animacao-fundo', 'services/fundo', 'core/recorte', 'tools/animacao-edicao', 'services/quadros', 'services/imagem-ops', 'tools/animacao-video', 'services/video', 'tools/video', 'services/video-editar']) await import(`./js/${m}.js`);
   pr = await import('./js/data/presets-redes.js');
 });
 const tela = () => { const c = document.createElement('canvas'); c.width = c.height = 16; const x = c.getContext('2d'); x.fillStyle = '#2457f5'; x.fillRect(0, 0, 16, 16); return c; };
@@ -93,6 +93,13 @@ if (ex) {
     K.removerCorPixels(d, w, h, { cor: [0, 255, 0], tol: 20, suave: 5, ligado: true, limpar: true });
     if (d[3] !== 0 || d[4 * (3 * w + 3) + 3] !== 255 || d[4 * (4 * w + 4) + 3] !== 255) throw new Error('resultado inesperado');
     return 'fundo removido, objeto mantido e o buraco da mesma cor dentro dele também';
+  });
+  await tenta('Fundo por quadros (a máscara segue o objeto)', async () => {
+    const P = await import('./js/services/propagar.js'), w = 40, h = 20, d = new Uint8ClampedArray(w * h * 4), ant = new Float32Array(w * h);
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const i = y * w + x, obj = x >= 14 && x < 28; d.set(obj ? [220, 80, 30, 255] : [30, 90, 200, 255], 4 * i); ant[i] = (x >= 12 && x < 26) ? 1 : 0; }   // o objeto andou 2 px; a máscara antiga ficou para trás
+    const m = P.propagarMascara(ant, d, w, h, 4), cobre = [10 * w + 20, 10 * w + 27].every(i => m[i] > 0.9), fora = [10 * w + 5, 10 * w + 35].every(i => m[i] < 0.1), borda = m[10 * w + 13] < 0.2 && m[10 * w + 27] > 0.8;
+    if (!cobre || !fora || !borda) throw new Error('resultado inesperado');
+    return 'a máscara antiga foi ajustada ao novo lugar do objeto';
   });
   if (ico) await tenta('ICO multi-tamanho', async () => { const b = await ico.gerarIco([16, 32, 48], t => { const c = document.createElement('canvas'); c.width = c.height = t; return c; }); return (await ex.lerAssinatura(b)) === 'ico' ? 'assinatura ico' : (() => { throw new Error('assinatura inválida'); })(); });
 }
