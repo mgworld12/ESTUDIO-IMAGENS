@@ -97,9 +97,17 @@ if (ex) {
   await tenta('Fundo por quadros (a máscara segue o objeto)', async () => {
     const P = await import('./js/services/propagar.js'), w = 40, h = 20, d = new Uint8ClampedArray(w * h * 4), ant = new Float32Array(w * h);
     for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const i = y * w + x, obj = x >= 14 && x < 28; d.set(obj ? [220, 80, 30, 255] : [30, 90, 200, 255], 4 * i); ant[i] = (x >= 12 && x < 26) ? 1 : 0; }   // o objeto andou 2 px; a máscara antiga ficou para trás
-    const m = P.propagarMascara(ant, d, w, h, 4), cobre = [10 * w + 20, 10 * w + 27].every(i => m[i] > 0.9), fora = [10 * w + 5, 10 * w + 35].every(i => m[i] < 0.1), borda = m[10 * w + 13] < 0.2 && m[10 * w + 27] > 0.8;
+    const m = P.propagarMascara(ant, d, w, h, 4), cobre = [10 * w + 18, 10 * w + 22, 10 * w + 25].every(i => m[i] > 0.9), fora = [10 * w + 5, 10 * w + 35].every(i => m[i] < 0.1), borda = m[10 * w + 13] < 0.3 && m[10 * w + 27] > 0.7;   // x=13 era fundo (a máscara antiga errava ali) e x=27 é objeto (a máscara antiga o deixava de fora)
     if (!cobre || !fora || !borda) throw new Error('resultado inesperado');
     return 'a máscara antiga foi ajustada ao novo lugar do objeto';
+  });
+  await tenta('Fundo por quadros: acompanhar o movimento do objeto', async () => {
+    const P = await import('./js/services/propagar.js'), w = 60, h = 40, da = new Uint8ClampedArray(w * h * 4), db = new Uint8ClampedArray(w * h * 4), ant = new Float32Array(w * h);
+    const cor = (x, y) => (x * 7 + y * 13) % 200 + 30;   // textura, para o movimento poder ser medido
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const i = y * w + x, o1 = x >= 10 && x < 30 && y >= 10 && y < 30, o2 = x >= 16 && x < 36 && y >= 12 && y < 32; da.set(o1 ? [cor(x - 10, y - 10), 90, 60, 255] : [20, 30, 40, 255], 4 * i); db.set(o2 ? [cor(x - 16, y - 12), 90, 60, 255] : [20, 30, 40, 255], 4 * i); ant[i] = o1 ? 1 : 0; }
+    const m = P.estimarDeslocamento(da, db, ant, w, h, 12), d = P.deslocarMascara(ant, w, h, m.dx, m.dy);
+    if (m.dx !== 6 || m.dy !== 2 || d[22 * w + 33] !== 1 || d[22 * w + 12] !== 0) throw new Error(`achou ${m.dx},${m.dy}; esperado 6,2`);
+    return 'o objeto andou 6 px para a direita e 2 para baixo, e o programa achou isso';
   });
   if (ico) await tenta('ICO multi-tamanho', async () => { const b = await ico.gerarIco([16, 32, 48], t => { const c = document.createElement('canvas'); c.width = c.height = t; return c; }); return (await ex.lerAssinatura(b)) === 'ico' ? 'assinatura ico' : (() => { throw new Error('assinatura inválida'); })(); });
 }

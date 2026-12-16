@@ -8,7 +8,7 @@ Ferramentas gratuitas de imagem que rodam 100% no navegador: nada é enviado a s
 | Ícone de pasta | `.ico` com 7 tamanhos + script `.bat` para aplicar no Windows + instruções manuais |
 | Favicon | `favicon.ico`, PNGs, `site.webmanifest` e o código HTML pronto |
 | Sticker | Figurinha estática WebP 512 × 512 (≤ 100 KB), contorno, texto, remover fundo e pacote para WhatsApp |
-| GIF e animação | Abrir vídeo curto (trecho, quadros por segundo, largura) e transformá-lo em quadros; quadros, tempos, repetição, edição em lote dos quadros (selecionar, inverter, girar, recortar, ajustes, texto, desfazer); GIF e WebP animado; importa GIF e WebP animados; remover fundo de todos os quadros; fundo transparente assistido por quadros (recorta um quadro-chave no editor e propaga a máscara); remover o fundo por cor (tela verde, azul, branco…) com limpeza de halo; sticker animado (≤ 500 KB, ≤ 10 s) |
+| GIF e animação | Abrir vídeo curto (trecho, quadros por segundo, largura) e transformá-lo em quadros; quadros, tempos, repetição, edição em lote dos quadros (selecionar, inverter, girar, recortar, ajustes, texto, desfazer); GIF e WebP animado; importa GIF e WebP animados; remover fundo de todos os quadros; fundo transparente assistido por quadros (recorta um quadro-chave no editor e propaga a máscara, acompanhando o movimento do objeto); remover o fundo por cor (tela verde, azul, branco…) com limpeza de halo; sticker animado (≤ 500 KB, ≤ 10 s) |
 | Editar vídeo (link na tela inicial) | Cortar o trecho (sem recodificar), recortar o quadro, girar, redimensionar, tirar o áudio e salvar no mesmo formato (MP4, MOV, WebM ou MKV) |
 | Remover fundo (link na tela inicial) | Assistido: IA local (U²-Net pequeno) como ponto de partida ou começar sem IA; zoom e arrastar; marcadores verde/vermelho que corrigem só ao redor das marcas; varinha mágica por cor; pincel; suavizar e contrair/expandir; desfazer; PNG/WebP/JPG |
 | Converter e otimizar (link na tela inicial) | Lote de imagens para WebP, JPG, PNG, GIF ou ICO, com qualidade, redução de tamanho e comparação |
@@ -56,3 +56,4 @@ Detalhes e licenças em `vendor/README.md`. ZIP, `.ico` e WebP animado são gera
 - **1.4.0** Remover fundo assistido: zoom, marcadores de manter/remover, varinha mágica, começar sem IA e desfazer/refazer na máscara.
 - **1.5.0** Fundo por cor nos quadros (cor-chave): conta-gotas, tolerância, borda macia, só o que está ligado às bordas e limpeza do halo.
 - **1.6.0** Fundo transparente por quadros: editor assistido num quadro-chave e propagação da máscara para os demais, com aviso dos quadros suspeitos.
+- **1.7.0** Fundo por quadros acompanha o movimento do objeto (estima o deslocamento entre quadros antes de propagar a máscara).
